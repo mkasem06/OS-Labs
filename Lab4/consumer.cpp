@@ -52,7 +52,7 @@ int main(int argc, char* argv[])
     else
     {
         printf("Error! 1 argument is required (buffer size)");
-        exit;
+        exit(1);
     }
     setupSharedMem();
     setupSemaphores(bufferSize);
@@ -80,7 +80,7 @@ int main(int argc, char* argv[])
         {
             currComodity.history.pop_back();
         }
-        currComodity.currentAvg = currComodity.prevAvg;
+        currComodity.prevAvg = currComodity.currentAvg;
         double currAvg, sum = 0;
         for (size_t i = 0; i < currComodity.history.size(); i++)
         {
