@@ -37,7 +37,7 @@ int main(int argc, char* argv[])
     if (argc != 6)
     {
         printf("Error! 6 arguments are required (commodity name, price mean, price std dev, sleep length in ms, buffer size)");
-        exit;
+        exit(1);
     }
     std::string name = argv[1];
     double mean = std::stod(argv[2]);
@@ -59,10 +59,12 @@ int main(int argc, char* argv[])
         sharedPtr->buffer[sharedPtr->inIndex].price = price;
         strncpy(sharedPtr->buffer[sharedPtr->inIndex].commodity, argv[1], 10);
         sharedPtr->buffer[sharedPtr->inIndex].commodity[10] = '\0';
-        std::cerr << getTimeStr() << " " << name << ": Placing " << price << " on shared buffer " << "\n";
+        std::cerr << getTimeStr() << " " << name << ": placing " << price << " on shared buffer " << "\n";
         sharedPtr->inIndex = (sharedPtr->inIndex + 1) % bufferSize;
         sem_post(semFull);
         sem_post(semMutex);
+
+        std::cerr << getTimeStr() << " " << name << ": sleeping for " << sleepLen << "ms" << "\n";
 
         usleep(sleepLen * 1000); // * 1000 to convert to microseconds
     }
@@ -96,7 +98,7 @@ std::string getTimeStr()
     clock_gettime(CLOCK_REALTIME, &ts);
 
     char timeBuf[20];
-    strftime(timeBuf, sizeof(timeBuf), "%H:%M:%S", localtime(&ts.tv_sec));
+    strftime(timeBuf, sizeof(timeBuf), "%m/%d/%Y %H:%M:%S", localtime(&ts.tv_sec));
 
     char finalTime[30];
     snprintf(finalTime, sizeof(finalTime), "[%s.%03ld]", timeBuf, ts.tv_nsec / 1000000);
