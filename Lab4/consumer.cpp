@@ -26,7 +26,7 @@ struct CommodityData
     double prevPrice = 0.00;
     double currentAvg = 0.00;
     double prevAvg = 0.00;
-    std::vector<double> history;
+    std::vector<double> history; // vector to hold the prev 5 hisotry to calculate the avg
 };
 
 void setupSharedMem();
@@ -59,7 +59,7 @@ int main(int argc, char* argv[])
     
     for (size_t i = 0; i < 11; i++)
     {
-        dashboardData[names[i]] = CommodityData();
+        dashboardData[names[i]] = CommodityData(); // create for each commodity name, commodityData
     }
     drawDashboard(dashboardData);
     while (true)
@@ -68,14 +68,14 @@ int main(int argc, char* argv[])
         sem_wait(semMutex);
         std::string currName = sharedPtr->buffer[sharedPtr->outIndex].commodity;
         double currPrice = sharedPtr->buffer[sharedPtr->outIndex].price;
-        sharedPtr->outIndex = (sharedPtr->outIndex + 1) % bufferSize;
+        sharedPtr->outIndex = (sharedPtr->outIndex + 1) % bufferSize; // same as in producer, equation for circular queue
         sem_post(semMutex);
         sem_post(semEmpty);
 
         CommodityData& currComodity = dashboardData[currName];
-        currComodity.prevPrice = currComodity.currentPrice;
+        currComodity.prevPrice = currComodity.currentPrice; 
         currComodity.currentPrice = currPrice;
-        currComodity.history.insert(currComodity.history.begin(), currPrice);
+        currComodity.history.insert(currComodity.history.begin(), currPrice); // place the price in the first position in the vector so i can use pop to remove the old prices
         if (currComodity.history.size() > 5)
         {
             currComodity.history.pop_back();
