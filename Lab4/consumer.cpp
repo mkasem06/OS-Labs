@@ -19,6 +19,7 @@ struct SharedMemory
 {
     BufferItem buffer[1000];
     int inIndex, outIndex;
+    int bufferSize;
 };
 
 struct CommodityData
@@ -51,7 +52,7 @@ int main(int argc, char* argv[])
     if(argc == 2)
     {
         bufferSize = std::atoi(argv[1]);
-        if (bufferSize <= 0)
+        if (bufferSize <= 0 || bufferSize > 1000)
         {
             printf("Invalid buffersize value!\n");
             exit(1);
@@ -64,6 +65,15 @@ int main(int argc, char* argv[])
         exit(1);
     }
     setupSharedMem();
+    if(sharedPtr->bufferSize == 0)
+    {
+        sharedPtr->bufferSize = bufferSize;
+    }
+    else if (sharedPtr->bufferSize != bufferSize)
+    {
+        printf("Error: buffer size of consumer and producer are not the same!");
+        exit(1);
+    }
     setupSemaphores(bufferSize);
     
     for (size_t i = 0; i < 11; i++)

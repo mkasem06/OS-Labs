@@ -20,7 +20,7 @@ struct BufferItem
 struct SharedMemory
 {
     BufferItem buffer[1000];
-    int inIndex, outIndex;
+    int inIndex, outIndex, bufferSize;
 };
 
 void setupSharedMem();
@@ -46,8 +46,17 @@ int main(int argc, char* argv[])
     double mean = std::stod(argv[2]);
     double stdDev = std::stod(argv[3]);
     int sleepLen = std::stoi(argv[4]);
-    int bufferSize = std::stoi(argv[5]);
+    int bufferSize = std::atoi(argv[5]);
     setupSharedMem();
+    if(sharedPtr->bufferSize == 0)
+    {
+        sharedPtr->bufferSize = bufferSize;
+    }
+    else if (sharedPtr->bufferSize != bufferSize)
+    {
+        printf("Error: buffer size of consumer and producer are not the same!");
+        exit(1);
+    }
     setupSemaphores(bufferSize);
 
     while (true)
