@@ -150,8 +150,8 @@ void cleanup(int sig)
     sem_close(semEmpty);
     sem_close(semFull);
     shm_unlink("/buffer");
-    shm_unlink("/mutex");
-    shm_unlink("/empty");
-    shm_unlink("/full");
+    sem_unlink("/mutex");
+    sem_unlink("/empty");
+    sem_unlink("/full");
     exit(0);
 }
