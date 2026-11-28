@@ -50,7 +50,13 @@ int main(int argc, char* argv[])
     signal(SIGINT, cleanup);
     if(argc == 2)
     {
-        bufferSize = std::stoi(argv[1]);
+        bufferSize = std::atoi(argv[1]);
+        if (bufferSize <= 0)
+        {
+            printf("Invalid buffersize value!\n");
+            exit(1);
+        }
+        
     }
     else
     {
