@@ -9,6 +9,7 @@
 #include <sys/mman.h>
 #include <unistd.h>
 #include <cstring>
+#include <csignal>
 
 struct BufferItem
 {
@@ -26,6 +27,7 @@ void setupSharedMem();
 void setupSemaphores(int bufferSize);
 double generatePrice(double mean, double stdDeviation);
 std::string getTimeStr();
+void cleanup(int sig);
 
 sem_t* semMutex;
 sem_t* semEmpty;
@@ -34,6 +36,7 @@ SharedMemory* sharedPtr;
 
 int main(int argc, char* argv[])
 {
+    signal(SIGINT, cleanup);
     if (argc != 6)
     {
         printf("Error! 6 arguments are required (commodity name, price mean, price std dev, sleep length in ms, buffer size)");
@@ -64,7 +67,7 @@ int main(int argc, char* argv[])
         sem_post(semFull);
         sem_post(semMutex);
 
-        std::cerr << getTimeStr() << " " << name << ": sleeping for " << sleepLen << "ms" << "\n";
+        std::cerr << getTimeStr() << " " << name << ": sleeping for " << sleepLen << " ms" << "\n";
 
         usleep(sleepLen * 1000); // * 1000 to convert to microseconds
     }
@@ -101,6 +104,15 @@ std::string getTimeStr()
     strftime(timeBuf, sizeof(timeBuf), "%m/%d/%Y %H:%M:%S", localtime(&ts.tv_sec));  // localtime() converts raw unix seconds into struct tm which is then formatted using strftime()
 
     char finalTime[30];
-    snprintf(finalTime, sizeof(finalTime), "[%s.%03ld]", timeBuf, ts.tv_nsec / 1000000); // dividing by 1000000 is to covnert from ns to ms
+    snprintf(finalTime, sizeof(finalTime), "%s", timeBuf);
     return std::string(finalTime);
+}
+
+void cleanup(int sig)
+{
+    munmap(sharedPtr, sizeof(SharedMemory));
+    sem_close(semMutex);
+    sem_close(semEmpty);
+    sem_close(semFull);
+    exit(0);
 }

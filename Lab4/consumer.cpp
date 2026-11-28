@@ -7,6 +7,7 @@
 #include <sys/mman.h>
 #include <unistd.h>
 #include <map>
+#include <csignal>
 
 struct BufferItem
 {
@@ -32,6 +33,7 @@ struct CommodityData
 void setupSharedMem();
 void setupSemaphores(int bufferSize);
 void drawDashboard(std::map<std::string, CommodityData> dashboardData);
+void cleanup(int sig);
 
 SharedMemory* sharedPtr;
 sem_t* semMutex;
@@ -45,6 +47,7 @@ std::string names[11] = {
 
 int main(int argc, char* argv[])
 {
+    signal(SIGINT, cleanup);
     if(argc == 2)
     {
         bufferSize = std::stoi(argv[1]);
@@ -138,4 +141,17 @@ void drawDashboard(std::map<std::string, CommodityData> dashboardData)
         }
         printf("| %-13s | %s%7.2lf%s | %s%7.2lf %s%s |\n", name.c_str(), color.c_str(), data.currentPrice, "\033[0m", color.c_str(), data.currentAvg, arrow.c_str(), "\033[0m");
     }
+}
+
+void cleanup(int sig)
+{
+    munmap(sharedPtr, sizeof(SharedMemory));
+    sem_close(semMutex);
+    sem_close(semEmpty);
+    sem_close(semFull);
+    shm_unlink("/buffer");
+    shm_unlink("/mutex");
+    shm_unlink("/empty");
+    shm_unlink("/full");
+    exit(0);
 }
