@@ -43,7 +43,17 @@ int main(int argc, char* argv[])
         exit(1);
     }
     std::string name = argv[1];
+    if (name.length() > 10)
+    {
+        printf("Error: Wrong name!");
+        exit(1);
+    }
     double mean = std::stod(argv[2]);
+    if (mean < 0)
+    {
+        printf("Error: mean can't be negative!");
+        exit(1);
+    }
     double stdDev = std::stod(argv[3]);
     int sleepLen = std::stoi(argv[4]);
     int bufferSize = std::atoi(argv[5]);
